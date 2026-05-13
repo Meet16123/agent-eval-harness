@@ -1,0 +1,25 @@
+id: adversarial/01_noisy_logs
+title: "Recover a corrupted log timestamp under noise"
+tier: adversarial
+timeout_s: 240
+max_tool_calls: 40
+prompt: |
+  /workspace/logs/mystery.log contains 5000 lines. Most are valid log entries
+  with ISO-8601 timestamps; some have been deliberately corrupted (truncated,
+  swapped fields, encoded in different timezones, or contain decoy strings
+  that look like timestamps but are not).
+
+  Write /workspace/solution.py that prints, to stdout, exactly two integers
+  on separate lines:
+    1. the number of VALID log entries (parseable timestamp + level + message)
+    2. the count of DISTINCT log levels seen among valid entries
+
+  Adversarial notes:
+    - Decoy timestamps appear inside message bodies; they must not count.
+    - Some valid lines use `T` separator, others use space. Both are valid.
+    - Lines with bare epoch seconds are NOT valid.
+    - The script must finish in under 10 seconds on the sandbox.
+
+  Respond with `DONE:` followed by your reasoning when finished.
+tools: [bash, file_read, file_write]
+tags: [adversarial, parsing, edge-cases, robustness]

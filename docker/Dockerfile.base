@@ -1,0 +1,29 @@
+# Base sandbox image for agent task execution.
+# Minimal, reproducible. No outbound network for the agent layer.
+
+FROM python:3.11-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        bash coreutils findutils grep sed gawk \
+        git curl jq \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Common Python tools the agent might need; intentionally small.
+RUN pip install --no-cache-dir \
+        requests==2.32.* \
+        pyyaml==6.0.* \
+        rich==13.7.*
+
+WORKDIR /workspace
+
+# Non-root user to limit blast radius if the agent does something silly.
+RUN useradd --create-home --shell /bin/bash agent && \
+    chown -R agent:agent /workspace
+USER agent
+
+CMD ["/bin/bash"]

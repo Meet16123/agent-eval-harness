@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Type check
+        run: mypy src --ignore-missing-imports || true   # advisory until full annotations
+
+      - name: Unit tests
+        run: pytest -q tests
+
+      - name: Validate task specs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from agent_eval.tasks import discover_tasks
+          tasks = discover_tasks(Path("tasks"))
+          assert tasks, "no tasks discovered"
+          print(f"OK: {len(tasks)} task(s) validated")
+          for t in tasks:
+              print(f"  - {t.id}  tier={t.tier}  tools={t.tools}")
+          PY

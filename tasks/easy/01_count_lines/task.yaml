@@ -1,0 +1,15 @@
+id: easy/01_count_lines
+title: "Count non-empty lines across logs"
+tier: easy
+timeout_s: 120
+max_tool_calls: 20
+prompt: |
+  In /workspace/logs there are several .log files. Write a script at
+  /workspace/solution.sh that, when executed with `bash /workspace/solution.sh`,
+  prints to stdout the total number of NON-EMPTY lines across all .log files
+  in /workspace/logs. The script must accept no arguments and print only the
+  integer total followed by a newline.
+
+  When you're done, respond with `DONE:` followed by a one-line summary.
+tools: [bash, file_read, file_write]
+tags: [filesystem, bash, simple]
